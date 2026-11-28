@@ -1,18 +1,18 @@
 # Officina Fotovoltaica
 
-Corso tecnico interattivo sul fotovoltaico, in italiano, pensato per chi parte da zero e vuole arrivare a capire, dimensionare e verificare un impianto.
+Corso animato e interattivo sul fotovoltaico, in italiano, pensato per chi parte da zero e vuole arrivare a capire, dimensionare e verificare un impianto.
 
 ## Come si usa
 
 Apri `index.html` in un browser: non serve installare nulla. L'avanzamento resta salvato nel browser.
 
-Ogni modulo segue lo stesso percorso:
+Ogni modulo si sfoglia una schermata alla volta (pulsanti Avanti e Indietro, oppure le frecce della tastiera):
 
-1. **Sul campo** – una situazione reale di cantiere o una richiesta di un cliente.
-2. **Capire** – pochi concetti alla volta, con analogie, tabelle e conti svolti.
-3. **Laboratorio** – un simulatore da manovrare.
-4. **In cantiere** – errori tipici e cose da ricordare.
-5. **Verifica** – cinque domande con spiegazione; con quattro giuste il modulo è superato.
+1. **Sul campo** – una situazione reale di cantiere e che cosa imparerai.
+2. **Le idee** – una per schermata: un'animazione, due righe in parole semplici e, per chi vuole, il pulsante «Approfondisci» con numeri, formule e tabelle.
+3. **Laboratorio** – un simulatore da manovrare, con tre prove guidate.
+4. **Da ricordare** – i punti fermi e gli errori da non fare.
+5. **Verifica** – cinque domande, una alla volta; con quattro giuste il modulo è superato.
 
 ## I moduli
 
@@ -35,7 +35,9 @@ In più: esame finale da 20 domande e glossario di 50 termini con schede di alle
 
 - `index.html` – pagina del corso
 - `css/style.css` – stile (tema chiaro e scuro)
-- `js/data.js` – testi delle lezioni, quiz, glossario
+- `js/data.js` – testi completi delle lezioni, quiz, glossario
+- `js/semplice.js` – versione in parole semplici di ogni idea e animazione abbinata
+- `js/anim.js` – le animazioni
 - `js/sims.js` – simulatori e modelli fisici
 - `js/app.js` – navigazione, quiz, esame, avanzamento
 

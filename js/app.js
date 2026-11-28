@@ -7,7 +7,7 @@
   const due = n => String(n).padStart(2, '0');
 
   /* Avanzamento: resta nel browser di chi studia */
-  let st = { quiz: {}, esame: null };
+  let st = { quiz: {}, esame: null, pos: {} };
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') st = Object.assign(st, s); } catch (e) { /* senza memoria si riparte da zero */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* ignora */ } };
   const fatto = id => (st.quiz[id] || 0) >= SOGLIA;
@@ -22,7 +22,7 @@
       <a class="brand" href="#home">${MARK}<span class="brand-name">Officina Fotovoltaica</span></a><span class="topbar-kw" id="kw2"></span></header>
     <button type="button" class="scrim" id="scrim" aria-label="Chiudi il menu"></button>
     <aside class="side" id="side">
-      <a class="brand" href="#home">${MARK}<span class="brand-name">Officina Fotovoltaica<small>Corso tecnico interattivo</small></span></a>
+      <a class="brand" href="#home">${MARK}<span class="brand-name">Officina Fotovoltaica<small>Corso animato</small></span></a>
       <div class="meter"><div class="meter-row"><span class="eyebrow">Il tuo impianto</span><span class="mono" id="mt-n" style="font-size:.78rem;color:var(--muted)"></span></div>
         <div class="meter-val" id="mt-kw"></div><div class="meter-bar"><span id="mt-bar"></span></div></div>
       <nav aria-label="Moduli del corso"><ul class="nav" id="nav"></ul></nav>
@@ -49,18 +49,18 @@
   function home() {
     const n = nFatti(), p = prossimo(), ip = M.indexOf(p) + 1;
     view.innerHTML = `
-      <section class="hero"><p class="eyebrow">Corso tecnico interattivo · 10 moduli · circa 5 ore</p>
+      <section class="hero"><div class="hero-t"><p class="eyebrow">Corso animato · 10 moduli</p>
         <h1>Dal fotone alla <em>bolletta</em>.</h1>
-        <p class="lead">Impari il fotovoltaico come si impara un mestiere: parti da una situazione reale, capisci il principio, lo provi con le tue mani in un simulatore e poi verifichi di averlo capito. Non servono conoscenze di partenza.</p>
-        <div class="cta-row"><a class="btn sun" href="#m-${p.id}">${n === 0 ? 'Inizia dal modulo 1' : n === M.length ? 'Ripassa dal modulo 1' : 'Riprendi dal modulo ' + ip}</a><a class="btn ghost" href="#glossario">Apri il glossario</a></div></section>
+        <p class="lead">Un’idea alla volta: guardi un’animazione, leggi due righe, poi provi con le tue mani. Non servono basi.</p>
+        <div class="cta-row"><a class="btn sun" href="#m-${p.id}">${n === 0 ? 'Inizia' : n === M.length ? 'Ripassa dal modulo 1' : 'Riprendi dal modulo ' + ip}</a></div></div>
+        <div class="stage" id="hero-an"></div></section>
       <section class="stringa" aria-label="Avanzamento"><div class="stringa-head"><h2 class="sez-title">La tua stringa</h2><span class="mono" style="color:var(--sun-ink);font-weight:600">${nf(n * 0.44, 2)} kWp accesi su 4,40</span></div>
         <div class="stringa-row">${M.map((m, i) => `<a href="#m-${m.id}" title="${esc(m.titolo)}"><span class="pan big${fatto(m.id) ? ' on' : ''}"></span><span class="num">${due(i + 1)}</span></a>`).join('')}</div>
-        <p class="nota">Ogni modulo superato accende un pannello da 440 W. A corso finito avrai collegato una stringa da 4,4 kWp e potrai affrontare l’esame finale.</p></section>
-      <section style="display:grid;gap:14px"><h2 class="sez-title">Come funziona ogni modulo</h2>
-        <div class="metodo"><div><b>Sul campo</b><span>Una scena di cantiere o una richiesta di un cliente: il problema prima della teoria.</span></div><div><b>Capire</b><span>Pochi concetti alla volta, con analogie, tabelle e conti svolti.</span></div><div><b>Laboratorio</b><span>Un simulatore da manovrare: cambi un valore e vedi subito l’effetto.</span></div><div><b>Verifica</b><span>Cinque domande con spiegazione. Con quattro giuste accendi il pannello.</span></div></div></section>
+        <p class="nota">Ogni modulo superato accende un pannello. Dieci pannelli: una stringa completa.</p></section>
       <section style="display:grid;gap:14px"><h2 class="sez-title">Il percorso</h2>
-        <div class="elenco">${M.map((m, i) => `<a href="#m-${m.id}"><span class="n">${due(i + 1)}</span><span><h3>${esc(m.titolo)}</h3><p>${esc(m.breve)} · ${m.durata}</p></span><span class="stato${fatto(m.id) ? ' ok' : ''}">${fatto(m.id) ? 'Superato' : st.quiz[m.id] != null ? st.quiz[m.id] + '/5' : 'Da fare'}</span></a>`).join('')}
+        <div class="elenco">${M.map((m, i) => `<a href="#m-${m.id}"><span class="n">${due(i + 1)}</span><span><h3>${esc(m.titolo)}</h3><p>${m.concetti.length} idee animate · 1 laboratorio · 5 domande</p></span><span class="stato${fatto(m.id) ? ' ok' : ''}">${fatto(m.id) ? 'Superato' : st.quiz[m.id] != null ? st.quiz[m.id] + '/5' : 'Da fare'}</span></a>`).join('')}
         <a href="#esame"><span class="n">★</span><span><h3>Esame finale</h3><p>20 domande da tutti i moduli · si supera con 16</p></span><span class="stato${st.esame >= 16 ? ' ok' : ''}">${st.esame != null ? st.esame + '/20' : 'Da fare'}</span></a></div></section>`;
+    window.ANIM.monta(document.getElementById('hero-an'), 'casa', null, 'Il Sole alimenta la casa, carica la batteria e cede il resto alla rete');
   }
 
   /* ---------------- Quiz ---------------- */
@@ -90,33 +90,71 @@
     render();
   }
 
-  /* ---------------- Lezione ---------------- */
+  /* ---------------- Lezione: una schermata alla volta ---------------- */
+  let tasti = null;
+  document.addEventListener('keydown', e => { if (tasti && !e.altKey && !e.ctrlKey && !e.metaKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) tasti(e); });
+
   function lezione(m) {
-    const i = M.indexOf(m), prec = M[i - 1], succ = M[i + 1];
-    view.innerHTML = `
-      <header class="lez-head"><p class="eyebrow">Modulo ${i + 1} di ${M.length} · ${m.durata}${fatto(m.id) ? ' · superato' : ''}</p><h1>${esc(m.titolo)}</h1>
-        <ul class="obiettivi">${m.obiettivi.map(o => `<li>${esc(o)}</li>`).join('')}</ul></header>
-      <section class="scena"><p class="eyebrow">Sul campo</p><p>${esc(m.scena)}</p></section>
-      <nav class="tappe" aria-label="Tappe del modulo"><button type="button" data-vai="capire">Capire</button><button type="button" data-vai="lab">Laboratorio</button><button type="button" data-vai="cantiere">In cantiere</button><button type="button" data-vai="verifica">Verifica</button></nav>
-      <section class="blocco" id="capire"><h2>Capire</h2>${m.concetti.map(c => `<div class="concetto"><h3>${esc(c.t)}</h3>${c.h}</div>`).join('')}</section>
-      <section class="blocco" id="lab"><h2>Laboratorio <span class="eyebrow">${esc(m.lab.titolo)}</span></h2><p style="max-width:68ch">${esc(m.lab.intro)}</p>
-        <div class="lab" id="sim"></div>
-        <div><h3 style="font-size:1.05rem;margin-bottom:10px">Prova tu</h3><ol class="prove">${m.lab.prove.map(p => `<li><span>${esc(p)}</span></li>`).join('')}</ol></div></section>
-      <section class="blocco" id="cantiere"><h2>In cantiere</h2><div class="due">
-        <div><h3>Errori da non fare</h3><ul class="lista err">${m.errori.map(e => `<li><span>${esc(e)}</span></li>`).join('')}</ul></div>
-        <div><h3>Da ricordare</h3><ul class="lista ric">${m.ricorda.map(e => `<li><span>${esc(e)}</span></li>`).join('')}</ul></div></div></section>
-      <section class="blocco" id="verifica"><h2>Verifica <span class="eyebrow">4 giuste su 5 per accendere il pannello</span></h2><div class="quiz" id="quiz"></div></section>
-      <footer class="piedi">${prec ? `<a class="btn ghost" href="#m-${prec.id}">← ${esc(prec.titolo)}</a>` : `<a class="btn ghost" href="#home">← Panoramica</a>`}${succ ? `<a class="btn" href="#m-${succ.id}">${esc(succ.titolo)} →</a>` : `<a class="btn" href="#esame">Esame finale →</a>`}</footer>`;
-    window.SIMS[m.lab.sim](document.getElementById('sim'));
-    view.querySelector('.tappe').addEventListener('click', e => { const b = e.target.closest('[data-vai]'); if (b) document.getElementById(b.dataset.vai).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-    const avvia = () => quiz(nuovoBox('quiz'), m.quiz, {
-      salva: g => { st.quiz[m.id] = Math.max(st.quiz[m.id] || 0, g); save(); aggiornaNav(); },
-      riprova: avvia,
-      fine: g => g >= SOGLIA
-        ? `<div class="risultato ok"><span class="big">${g}/5</span><p><b>Modulo superato: pannello acceso.</b> ${succ ? 'Puoi passare al modulo successivo.' : 'Hai completato tutti i moduli: ti aspetta l’esame finale.'}</p><div class="cta-row">${succ ? `<a class="btn" href="#m-${succ.id}">Vai al modulo ${i + 2}</a>` : `<a class="btn" href="#esame">Vai all’esame</a>`}<button type="button" class="btn ghost" data-riprova>Rifai la verifica</button></div></div>`
-        : `<div class="risultato bad"><span class="big">${g}/5</span><p><b>Non ancora.</b> Rileggi le spiegazioni delle risposte sbagliate, ripassa la sezione «Da ricordare» e riprova.</p><div class="cta-row"><button type="button" class="btn" data-riprova>Riprova</button></div></div>`
-    });
-    avvia();
+    const i = M.indexOf(m), succ = M[i + 1];
+    const passi = [{ k: 'scena', n: 'Sul campo' }, ...m.concetti.map(c => ({ k: 'c', c, n: c.t })), { k: 'lab', n: 'Laboratorio' }, { k: 'ricorda', n: 'Da ricordare' }, { k: 'quiz', n: 'Verifica' }];
+    let p = Math.max(0, Math.min(passi.length - 1, (st.pos && st.pos[m.id]) || 0));
+    view.innerHTML = `<div class="lz">
+      <header class="lz-top"><div class="lz-riga"><a class="lz-x" href="#home">← Percorso</a><span class="eyebrow">Modulo ${i + 1} · ${esc(m.titolo)}</span><span class="mono lz-cont" id="lz-cont"></span></div>
+        <div class="lz-prog" id="lz-prog">${passi.map((s, k) => `<button type="button" data-p="${k}" aria-label="Schermata ${k + 1}: ${esc(s.n)}" title="${esc(s.n)}"></button>`).join('')}</div></header>
+      <section class="lz-card" id="lz-card"></section>
+      <footer class="lz-nav"><button type="button" class="btn ghost" id="lz-prev">Indietro</button><button type="button" class="btn sun" id="lz-next">Avanti</button></footer></div>`;
+    const card = document.getElementById('lz-card'), prev = document.getElementById('lz-prev'), next = document.getElementById('lz-next');
+    const mostra = dir => {
+      const s = passi[p]; let h = '';
+      if (s.k === 'scena') h = `<p class="eyebrow">Sul campo</p><p class="scena-t">${esc(m.scena)}</p><h2 class="lz-h2">In questo modulo impari a</h2><ul class="obiettivi stag">${m.obiettivi.map(o => `<li>${esc(o)}</li>`).join('')}</ul>`;
+      if (s.k === 'c') h = `<div class="stage" id="stage"></div><h2 class="lz-h">${esc(s.c.t)}</h2><p class="facile">${s.c.s}</p><details class="appro"><summary>Approfondisci: numeri, formule, tabelle</summary><div class="concetto">${s.c.h}</div></details>`;
+      if (s.k === 'lab') h = `<p class="eyebrow">Laboratorio · prova tu</p><h2 class="lz-h">${esc(m.lab.titolo)}</h2><p class="facile">${esc(m.lab.intro)}</p><div class="lab" id="sim"></div><h2 class="lz-h2">Tre prove da fare</h2><ol class="prove">${m.lab.prove.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>`;
+      if (s.k === 'ricorda') h = `<p class="eyebrow">Prima della verifica</p><h2 class="lz-h">Da ricordare</h2><ul class="lista ric stag grande">${m.ricorda.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ul><h2 class="lz-h2">Errori da non fare</h2><ul class="lista err">${m.errori.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ul>`;
+      if (s.k === 'quiz') h = `<p class="eyebrow">Verifica · 4 giuste su 5 accendono il pannello</p><div class="quiz" id="quiz"></div>`;
+      card.className = 'lz-card'; card.innerHTML = h; void card.offsetWidth; card.classList.add(dir < 0 ? 'da-sx' : 'da-dx');
+      if (s.k === 'c') window.ANIM.monta(document.getElementById('stage'), s.c.v, s.c.va, s.c.t);
+      if (s.k === 'lab') window.SIMS[m.lab.sim](document.getElementById('sim'));
+      if (s.k === 'quiz') quizUno(document.getElementById('quiz'), m, succ, i);
+      prev.disabled = p === 0; next.hidden = s.k === 'quiz';
+      next.textContent = p === 0 ? 'Inizia' : passi[p + 1] && passi[p + 1].k === 'quiz' ? 'Vai alla verifica' : 'Avanti';
+      document.getElementById('lz-cont').textContent = (p + 1) + ' / ' + passi.length;
+      document.querySelectorAll('#lz-prog button').forEach((b, k) => { b.className = k < p ? 'fatto' : k === p ? 'qui' : ''; });
+      st.pos = st.pos || {}; st.pos[m.id] = p; save();
+      if (dir) window.scrollTo(0, 0);
+    };
+    const vai = q => { if (q < 0 || q >= passi.length || q === p) return; const dir = q > p ? 1 : -1; p = q; mostra(dir); };
+    prev.addEventListener('click', () => vai(p - 1));
+    next.addEventListener('click', () => vai(p + 1));
+    document.getElementById('lz-prog').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) vai(+b.dataset.p); });
+    tasti = e => { if (e.key === 'ArrowRight' && passi[p].k !== 'quiz') vai(p + 1); else if (e.key === 'ArrowLeft') vai(p - 1); };
+    mostra(0);
+  }
+
+  /* Verifica del modulo: una domanda alla volta */
+  function quizUno(box, m, succ, i) {
+    const D = m.quiz, ord = D.map(d => d.a.map((_, k) => k).sort(() => Math.random() - 0.5)), risp = []; let q = 0;
+    const giuste = () => risp.filter((r, k) => r === D[k].ok).length;
+    const domanda = () => {
+      const d = D[q], r = risp[q], fatto = r != null;
+      box.innerHTML = `<div class="q-prog">${D.map((_, k) => `<i class="${risp[k] != null ? (risp[k] === D[k].ok ? 'ok' : 'bad') : k === q ? 'now' : ''}"></i>`).join('')}<span class="mono">Domanda ${q + 1} di ${D.length}</span></div>
+        <fieldset class="dom"><legend class="lz-h">${esc(d.q)}</legend>${ord[q].map((k, pos) => `<button type="button" class="opz${fatto ? (k === d.ok ? ' ok' : k === r ? ' bad' : '') : ''}" data-k="${k}"${fatto ? ' disabled' : ''}><span class="l">${'ABCD'[pos]}</span><span>${esc(d.a[k])}</span></button>`).join('')}</fieldset>
+        ${fatto ? `<p class="perche ${r === d.ok ? 'ok' : 'bad'}"><b>${r === d.ok ? 'Giusto' : 'Sbagliato'}</b>${esc(d.p)}</p><div><button type="button" class="btn sun" data-avanti>${q < D.length - 1 ? 'Prossima domanda' : 'Vedi il risultato'}</button></div>` : ''}`;
+      if (fatto) box.querySelector('[data-avanti]').focus({ preventScroll: true });
+    };
+    const fine = () => {
+      const g = giuste(); st.quiz[m.id] = Math.max(st.quiz[m.id] || 0, g); save(); aggiornaNav();
+      box.innerHTML = g >= SOGLIA
+        ? `<div class="stage" id="festa"></div><div class="risultato ok"><span class="big">${g}/5</span><p><b>Modulo superato: pannello acceso.</b> ${succ ? 'Si passa al prossimo.' : 'Hai acceso tutta la stringa: ti aspetta l’esame finale.'}</p><div class="cta-row">${succ ? `<a class="btn sun" href="#m-${succ.id}">Modulo ${i + 2}: ${esc(succ.titolo)}</a>` : `<a class="btn sun" href="#esame">Vai all’esame</a>`}<button type="button" class="btn ghost" data-rifai>Rifai la verifica</button></div></div>`
+        : `<div class="risultato bad"><span class="big">${g}/5</span><p><b>Non ancora.</b> Servono 4 risposte giuste. Riguarda la schermata «Da ricordare» e riprova: le domande restano le stesse.</p><div class="cta-row"><button type="button" class="btn sun" data-rifai>Riprova</button></div></div>`;
+      if (g >= SOGLIA) { st.pos[m.id] = 0; save(); window.ANIM.monta(document.getElementById('festa'), 'festa', null, 'Pannello acceso'); }
+    };
+    box.onclick = e => {
+      const o = e.target.closest('.opz');
+      if (o && !o.disabled && risp[q] == null) { risp[q] = +o.dataset.k; domanda(); return; }
+      if (e.target.closest('[data-avanti]')) { if (q < D.length - 1) { q++; domanda(); } else fine(); return; }
+      if (e.target.closest('[data-rifai]')) quizUno(box, m, succ, i);
+    };
+    domanda();
   }
   function nuovoBox(id) { const v = document.getElementById(id), n = v.cloneNode(false); v.replaceWith(n); return n; }
 
@@ -158,6 +196,7 @@
   /* ---------------- Router ---------------- */
   function route() {
     const h = (location.hash || '#home').slice(1), m = h.startsWith('m-') ? M.find(x => x.id === h.slice(2)) : null;
+    tasti = null;
     if (m) lezione(m); else if (h === 'esame') esame(); else if (h === 'glossario') glossario(); else home();
     aggiornaNav(); chiudi(); window.scrollTo(0, 0);
     document.title = (m ? m.titolo + ' · ' : '') + 'Officina Fotovoltaica';
